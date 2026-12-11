@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     MASTODON_VISIBILITY: str = "unlisted"
     PUBLISH_TIMEOUT_SECONDS: float = 15.0
 
+    WORKER_LEASE_SECONDS: int = 90
+    RETRY_BASE_SECONDS: int = 10
+    RETRY_MAX_SECONDS: int = 300
+    REAL_RECOVERY_WINDOW_SECONDS: int = 600
+    WORKER_ENABLED: bool = False
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
