@@ -43,6 +43,8 @@ class ScheduledJobResponse(BaseModel):
     caption_snapshot: str
     status: JobStatus
     retry_count: int
+    next_attempt_at: datetime | None = None
+    lease_expires_at: datetime | None = None
     external_id: str | None = None
     live_url: str | None = None
 
