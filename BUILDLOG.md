@@ -102,3 +102,26 @@ Actual local test results must be recorded in EVIDENCE.md.
 ### Next Phase
 
 Phase 3 — Human review and approval workflow.
+### Phase 3 Testing Issue and Resolution
+
+Initially, Pytest collected only 15 tests instead
+of the expected 39 tests.
+
+Root cause:
+
+- test_review.py was empty.
+- test_scheduling.py was empty.
+
+Resolution:
+
+- Implemented 12 human review tests.
+- Implemented 12 scheduling authorization tests.
+- Updated pytest.ini to explicitly configure
+  the asynchronous fixture loop scope.
+
+Final verification:
+
+39 passed, 1 warning in 0.99s.
+
+All Phase 3 automated tests passed.
+

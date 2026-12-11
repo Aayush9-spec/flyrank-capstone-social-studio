@@ -40,6 +40,10 @@ from app.services.validation import (
 )
 
 
+from sqlalchemy import text
+from app.services.review import ensure_no_active_jobs
+
+
 router = APIRouter(prefix="/api")
 
 
@@ -289,6 +293,9 @@ def edit_variant(
     data: VariantEdit,
     db: Session = Depends(get_db)
 ):
+    if db.get_bind().dialect.name == "sqlite":
+        db.execute(text("BEGIN IMMEDIATE"))
+
     variant = db.get(
         Variant,
         variant_id
@@ -305,6 +312,8 @@ def edit_variant(
             status_code=409,
             detail="Published variants cannot be edited."
         )
+
+    ensure_no_active_jobs(db, variant.id)
 
     result = validate_caption(
         variant.platform,
