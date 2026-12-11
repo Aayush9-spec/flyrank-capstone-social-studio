@@ -1,0 +1,48 @@
+# Social Media Studio — Phase 1 Design
+
+## Problem and scope
+Convert a stored blog URL or Markdown article into platform-specific text variants, require human approval, and publish approved variants at scheduled UTC times. Use Mastodon (owned test account), Mock X and Mock LinkedIn. Non-goal: image generation, engagement analytics and real X/LinkedIn publishing.
+
+## Architecture
+```mermaid
+flowchart TD
+ A[URL or Markdown] --> B[Ingestion and stored post]
+ B --> C[Template or optional AI generator]
+ C --> D[Constraint validator]
+ D --> E[Human review]
+ E --> F[Persistent job store]
+ F --> G[Worker and SocialPublisher registry]
+ G --> H[Mastodon]
+ G --> I[Mock X]
+ G --> J[Mock LinkedIn]
+ H --> K[Publish history]
+ I --> K
+ J --> K
+```
+FastAPI separates HTTP, services, repositories and adapters; SQLite persists data; React is optional UI. APScheduler wakes a worker that claims due database jobs atomically. URL ingestion permits public HTTP(S) only, with private-address and redirect checks, timeouts and size limits.
+
+## Constraint profiles (project-defined)
+| Platform | Max characters | Max hashtags | Enforceable tone proxy |
+|---|---:|---:|---|
+| Mastodon | 500 | 5 | No all-caps words of 5+ letters except allowlisted acronyms |
+| Mock X | 280 | 2 | No more than one exclamation mark |
+| Mock LinkedIn | 1500 | 3 | No configured slang terms or repeated exclamation marks |
+
+Count hashtags and characters deterministically; validate on generation, edit, approval and before publish. Tone proxies are not semantic guarantees. Check actual Mastodon instance limits before publishing.
+
+## Data model
+- posts: id, title, body, source_url, created_at; immutable source for generation.
+- campaigns: id, post_id, created_at.
+- variants: id, campaign_id, platform, text, status, revision; draft/approved/rejected/published.
+- jobs: id, variant_id, revision, adapter, target, scheduled_at_utc, key UNIQUE, state, lease_until, next_attempt_at; UNIQUE(variant_id, scheduled_at_utc).
+- attempts: id, job_id, started_at, finished_at, outcome, error, external_id, live_url.
+- mock_posts: id, key UNIQUE, platform, text, created_at.
+
+## API surface
+POST /api/posts; POST /api/campaigns; POST /api/campaigns/{id}/generate; GET /api/campaigns/{id}; PATCH /api/variants/{id}; POST /api/variants/{id}/approve; POST /api/variants/{id}/reject; POST /api/schedule; GET /api/schedule; GET /api/history; GET /api/health. Invalid input returns 422; unapproved scheduling returns 409. Edits invalidate approval; disallow editing/rejecting while an active job exists unless cancelled first.
+
+## Adapter contract and reliability
+`SocialPublisher.publish(text, target, idempotency_key) -> PublishResult(external_id, live_url)`; registry selects adapter by configuration, persisted on each job. Stable SHA-256 key from variant ID and normalized UTC slot. Mock adapters use atomic unique-key insertion. Mastodon receives the same Idempotency-Key on retries. Claim jobs using transactional leases; record each attempt before network I/O; atomically persist confirmed success and variant status. Retry transient failures with bounded backoff and Retry-After; never blindly resend ambiguous requests beyond provider deduplication window: mark needs_reconciliation. Exactly-once external delivery cannot be guaranteed indefinitely without provider support. Never publish unapproved content. Keep secrets in .env, redact logs.
+
+## Acceptance plan
+1. Ingest and generate valid variants. 2. Reject invalid constraints. 3. Reject unapproved scheduling. 4. Publish approved post to owned Mastodon account two minutes later with live URL. 5. Crash/restart and demonstrate no duplicate within supported retry conditions. 6. Swap adapter by configuration. Record actual outputs in EVIDENCE.md, not fabricated results.
