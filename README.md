@@ -378,3 +378,73 @@ Existing scheduled jobs retain their stored adapter.
 - Real X and LinkedIn publishing are not supported.
 - Local configuration validity does not verify remote credentials.
 
+
+## Phase 5 — Durable Scheduling and Publishing
+
+The application uses a persistent SQLite job queue
+and a separate asynchronous publishing worker.
+
+### Start the API
+
+```bash
+python -m uvicorn app.main:app --app-dir backend
+```
+
+### Start the Publishing Worker
+
+```bash
+WORKER_ENABLED=true PYTHONPATH=backend \
+python backend/scripts/run_worker.py
+```
+
+The worker must be enabled explicitly.
+
+Inspect pending jobs before starting the worker,
+especially when using real publishing credentials.
+
+### Implemented Reliability Features
+
+- Persistent scheduled jobs
+- Atomic SQLite job claiming
+- Processing leases
+- Attempt-number fencing
+- Exponential retry backoff
+- HTTP rate-limit handling
+- Persistent publishing attempt history
+- Idempotency key preservation
+- Expired lease recovery
+- Bounded uncertain outcome recovery
+- Pending job cancellation
+
+### Publishing History API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/publish-attempts | List publishing attempts |
+| GET | /api/jobs/{id}/attempts | View job history |
+| POST | /api/jobs/{id}/cancel | Cancel a pending job |
+
+### Worker Configuration
+
+- WORKER_ENABLED
+- WORKER_LEASE_SECONDS
+- SCHEDULER_INTERVAL_SECONDS
+- MAX_PUBLISH_RETRIES
+- RETRY_BASE_SECONDS
+- RETRY_MAX_SECONDS
+- REAL_RECOVERY_WINDOW_SECONDS
+
+### Recovery Limitations
+
+Real Mastodon publishing depends on server-side
+idempotency support and its retention window.
+
+Jobs with unresolved publishing outcomes outside
+the recovery window require manual reconciliation.
+
+The system does not claim unconditional exactly-once
+delivery across arbitrary external failures.
+
+The crash simulation flag is intended only for
+controlled development demonstrations.
+

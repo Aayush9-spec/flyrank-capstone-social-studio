@@ -121,3 +121,68 @@ Phase 5 will implement:
 - Uncertain outcome reconciliation
 - Restart-safe publishing verification
 
+
+## Phase 5 — Durable Worker Architecture
+
+### Persistent Queue
+
+Scheduled jobs are stored in SQLite.
+
+The worker polls the database for due pending jobs
+and retrying jobs whose next attempt time has arrived.
+
+### Atomic Claiming
+
+BEGIN IMMEDIATE serializes SQLite write transactions.
+
+A job claim updates its processing status, assigns
+a lease and creates an attempt record before the
+external publishing operation begins.
+
+### Fencing
+
+Attempt numbers act as fencing tokens.
+
+An older worker cannot overwrite the result of a
+newer attempt after its lease has expired.
+
+### Retry Policy
+
+Temporary failures use exponential backoff.
+
+Rate-limit delays respect the external service's
+Retry-After value.
+
+Permanent failures are not automatically retried.
+
+### Crash Recovery
+
+Expired processing leases are recovered.
+
+The interrupted attempt is recorded and the original
+idempotency key is reused.
+
+Mock adapters provide database-backed deduplication.
+
+Real Mastodon recovery is limited to a conservative
+time window and depends on remote idempotency.
+
+Unresolved outcomes are marked uncertain rather than
+blindly retried indefinitely.
+
+### Transaction Boundaries
+
+Database transactions are committed before external
+network calls.
+
+The publishing result and attempt outcome are
+persisted in a subsequent database transaction.
+
+### Deployment Constraints
+
+The current implementation targets local SQLite use.
+
+Production deployment would require authentication,
+stronger operational monitoring, account binding,
+lease renewal and additional concurrency testing.
+

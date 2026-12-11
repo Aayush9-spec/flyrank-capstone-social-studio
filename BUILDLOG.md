@@ -179,3 +179,55 @@ will be recorded in EVIDENCE.md.
 Durable scheduling, retries, publishing history
 and crash recovery.
 
+
+## Phase 5 — Durable Scheduling and Crash Recovery
+
+### Objective
+
+Automatically publish approved scheduled variants
+with persistent state and recoverable execution.
+
+### Implementation
+
+- Persistent background worker
+- Atomic job claiming
+- Processing leases
+- Attempt-number fencing
+- Retry policy
+- Rate-limit handling
+- Publishing attempt history
+- Crash recovery
+- Idempotency preservation
+- Safe job cancellation
+- Controlled crash demonstration
+- 25 additional automated tests
+
+### AI Assistance
+
+ChatGPT assisted with worker architecture,
+database transaction design, retry classification,
+crash recovery logic and automated test generation.
+
+The developer is responsible for reviewing the code,
+executing the tests and recording actual results.
+
+### Design Decisions
+
+SQLite is the durable queue.
+
+The worker runs separately from the FastAPI server.
+
+Real publishing recovery uses a bounded time window.
+
+Uncertain external outcomes are not treated as
+ordinary permanent failures.
+
+### Verification
+
+Actual automated test results and acceptance
+demonstration evidence are recorded in EVIDENCE.md.
+
+### Next Phase
+
+Frontend dashboard and backend integration.
+
