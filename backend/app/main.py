@@ -6,15 +6,16 @@ from app.config import settings
 from app.routes.content import router as content_router
 from app.routes.review import router as review_router
 from app.routes.scheduling import router as scheduling_router
+from app.routes.publishing import router as publishing_router
 
 
 app = FastAPI(
     title=settings.APP_NAME,
     description=(
-        "A reliable social media campaign "
-        "generation and publishing system."
+        "AI-assisted social media content generation, "
+        "human review and publishing."
     ),
-    version="0.3.0"
+    version="0.4.0"
 )
 
 
@@ -33,17 +34,18 @@ app.add_middleware(
 app.include_router(content_router)
 app.include_router(review_router)
 app.include_router(scheduling_router)
+app.include_router(publishing_router)
 
 
-@app.get("/", tags=["System"])
+@app.get("/")
 def root():
     return {
-        "message": "Welcome to Social Media Studio",
-        "version": "0.3.0"
+        "message": "Social Media Studio API",
+        "version": "0.4.0"
     }
 
 
-@app.get("/api/health", tags=["System"])
+@app.get("/api/health")
 def health_check():
     return {
         "status": "healthy",
