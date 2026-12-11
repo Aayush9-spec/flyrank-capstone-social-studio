@@ -146,3 +146,71 @@ PENDING
 ### Phase 2 Verification Status
 
 Pending completion of local verification.
+## Phase 3 — Verified Automated Test Results
+
+Verification date: 2026-12-11
+
+### Environment
+
+- Operating system: macOS
+- Python: 3.14.6
+- Pytest: 9.2.0
+
+### Test Execution
+
+Command:
+
+```bash
+python -m pytest -v
+```
+
+Actual result:
+
+```text
+collected 39 items
+39 passed, 1 warning in 0.99s
+```
+
+### Test Summary
+
+| Test Suite | Passed | Failed |
+|---|---:|---:|
+| Content and ingestion | 15 | 0 |
+| Human review | 12 | 0 |
+| Scheduling authorization | 12 | 0 |
+| Total | 39 | 0 |
+
+### Acceptance Probe 3
+
+Test: test_unapproved_variant_cannot_be_scheduled
+
+Result: PASSED
+
+Unapproved variants receive HTTP 409 and no
+scheduled publishing job is created.
+
+### Additional Verified Behaviour
+
+- Variant approval and rejection
+- Duplicate approval prevention
+- Approval removal after editing
+- Rejected variant scheduling prevention
+- Approved variant scheduling
+- Duplicate scheduled job prevention
+- Past timestamp rejection
+- Timezone validation
+- Approved caption snapshot preservation
+- Active scheduled job protection
+- Equivalent timezone idempotency
+
+### Known Warning
+
+Starlette reports a deprecation warning regarding
+HTTPX usage with TestClient.
+
+This warning does not cause test failures.
+
+### Verification Status
+
+All 39 automated tests passed successfully.
+
