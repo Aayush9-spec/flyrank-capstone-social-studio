@@ -1,4 +1,3 @@
-
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -18,5 +17,4 @@ class SocialPublisher(ABC):
         target: str,
         idempotency_key: str
     ) -> PublishResult:
-        """Publish content through a platform adapter."""
         raise NotImplementedError
