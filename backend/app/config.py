@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     SCHEDULER_INTERVAL_SECONDS: int = 5
     MAX_PUBLISH_RETRIES: int = 3
 
+    MASTODON_VISIBILITY: str = "unlisted"
+    PUBLISH_TIMEOUT_SECONDS: float = 15.0
+
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",

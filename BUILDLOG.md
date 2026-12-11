@@ -125,3 +125,57 @@ Final verification:
 
 All Phase 3 automated tests passed.
 
+
+## Phase 4 — Publishing Adapters
+
+### Objective
+
+Implement interchangeable real and simulated
+social media publishing adapters.
+
+### Implementation
+
+- Common asynchronous publisher interface
+- Mastodon API adapter
+- Mock X adapter
+- Mock LinkedIn adapter
+- Mock Mastodon adapter
+- Configuration-based publisher factory
+- Persistent mock publishing previews
+- Publishing error classification
+- Idempotency handling
+- Credential verification script
+- Controlled publishing smoke test
+- 25 additional automated tests
+
+### AI Assistance
+
+ChatGPT assisted with adapter architecture,
+Python implementation, HTTP error handling,
+test design and terminal-based file creation.
+
+Implementation decisions and generated code
+require local developer verification.
+
+### Design Decisions
+
+Mastodon is the real publishing platform.
+
+Mock publishers use persistent SQLite records
+instead of external social media APIs.
+
+Unlisted visibility is the default for test posts.
+
+Uncertain publishing outcomes are distinguished
+from ordinary retryable connection failures.
+
+### Verification
+
+Actual test output and manual publishing evidence
+will be recorded in EVIDENCE.md.
+
+### Next Phase
+
+Durable scheduling, retries, publishing history
+and crash recovery.
+

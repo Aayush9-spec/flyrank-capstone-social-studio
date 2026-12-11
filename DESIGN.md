@@ -46,3 +46,78 @@ POST /api/posts; POST /api/campaigns; POST /api/campaigns/{id}/generate; GET /ap
 
 ## Acceptance plan
 1. Ingest and generate valid variants. 2. Reject invalid constraints. 3. Reject unapproved scheduling. 4. Publish approved post to owned Mastodon account two minutes later with live URL. 5. Crash/restart and demonstrate no duplicate within supported retry conditions. 6. Swap adapter by configuration. Record actual outputs in EVIDENCE.md, not fabricated results.
+
+## Phase 4 — Publisher Architecture
+
+### Adapter Pattern
+
+All publishing implementations follow the common
+SocialPublisher interface.
+
+Each adapter receives:
+
+- Approved caption
+- Destination platform
+- Stable idempotency key
+
+Each successful operation returns:
+
+- External publishing identifier
+- Live post URL or mock preview URL
+
+### Factory Pattern
+
+The publisher factory selects the implementation
+using the configured adapter name.
+
+Mastodon can switch between real and simulated
+publishing without modifying business logic.
+
+Scheduled jobs preserve their selected adapter.
+
+### Mock Publishing
+
+Mock publishers persist records in the mock_posts
+database table.
+
+A unique idempotency key prevents duplicate records.
+
+Reusing an existing key with different content or
+platform raises an idempotency conflict.
+
+### Real Publishing
+
+Mastodon publishing uses:
+
+POST /api/v1/statuses
+
+The request includes bearer authentication,
+caption content, visibility and an idempotency key.
+
+### Failure Classification
+
+Permanent failures should not be automatically retried.
+
+Rate-limited requests may be retried after the
+specified delay.
+
+Uncertain outcomes require careful recovery because
+the external post may already exist.
+
+Mastodon idempotency keys are retained for up to
+one hour. Recovery outside the retention window
+must not blindly repeat an uncertain request.
+
+### Future Worker Integration
+
+Phase 5 will implement:
+
+- Persistent job execution
+- Job claiming and leases
+- Retry scheduling
+- Publish attempt history
+- Crash recovery
+- Successful job status transitions
+- Uncertain outcome reconciliation
+- Restart-safe publishing verification
+

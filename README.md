@@ -314,3 +314,67 @@ MIT
 
 Phase 3 automated verification completed.
 
+
+## Phase 4 — Social Media Publishing Adapters
+
+The publishing layer uses a common SocialPublisher
+interface with interchangeable platform implementations.
+
+### Supported Publishers
+
+| Platform | Adapter | Publishing Mode |
+|---|---|---|
+| Mastodon | MastodonPublisher | Real API |
+| X | MockXPublisher | SQLite simulation |
+| LinkedIn | MockLinkedInPublisher | SQLite simulation |
+| Mastodon | MockMastodonPublisher | SQLite simulation |
+
+### Mastodon Configuration
+
+Configure the following variables in the local .env file:
+
+- PUBLISHER_ADAPTER
+- MASTODON_BASE_URL
+- MASTODON_ACCESS_TOKEN
+- MASTODON_VISIBILITY
+- PUBLISH_TIMEOUT_SECONDS
+
+Never commit real access tokens.
+
+### Configuration Switching
+
+Set PUBLISHER_ADAPTER to mastodon for real publishing
+or mock for simulated Mastodon publishing.
+
+Restart the application after changing configuration.
+
+Existing scheduled jobs retain their stored adapter.
+
+### Publishing API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/publishers | List publisher configuration |
+| GET | /api/mock-posts | List simulated posts |
+| GET | /api/mock-posts/{id} | View simulated post |
+
+### Publishing Reliability
+
+- Common publisher interface
+- Persistent mock publishing records
+- Idempotency key forwarding
+- Duplicate mock post prevention
+- HTTP rate-limit handling
+- Permanent and retryable error classification
+- Uncertain publishing outcome classification
+- Secure environment-based credentials
+
+### Current Limitations
+
+- Durable background publishing is implemented in Phase 5.
+- Mastodon idempotency retention is limited.
+- Smoke publishing is a local developer verification tool.
+- Mock preview endpoints are intended for local use.
+- Real X and LinkedIn publishing are not supported.
+- Local configuration validity does not verify remote credentials.
+
