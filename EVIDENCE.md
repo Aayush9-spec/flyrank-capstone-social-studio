@@ -591,4 +591,3 @@ Full log: [Backend tests](docs/evidence/phase6-backend-tests.txt)
 Lint output: [ESLint](docs/evidence/phase6-lint.txt)
 
 Build output: [Production build](docs/evidence/phase6-build.txt)
-
