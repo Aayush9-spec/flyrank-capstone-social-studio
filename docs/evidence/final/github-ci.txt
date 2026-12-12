@@ -1,0 +1,22 @@
+
+✓ phase-7-deployment Social Media Studio CI Aayush9-spec/flyrank-capstone-social-studio#6 · 48961045881
+Triggered via push about 7 minutes ago
+
+JOBS
+✓ Frontend Tests and Build in 20s (ID 150590082026)
+✓ Backend Tests in 20s (ID 150590082248)
+✓ Docker Integration in 1m7s (ID 150590191891)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Frontend Tests and Build: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Backend Tests: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Docker Integration: .github#2
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/Aayush9-spec/flyrank-capstone-social-studio/actions/runs/48961045881
