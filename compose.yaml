@@ -1,0 +1,129 @@
+name: social-media-studio
+
+x-backend-common: &backend-common
+  image: social-media-studio-backend:local
+
+  build:
+    context: .
+    dockerfile: docker/backend.Dockerfile
+
+  environment:
+    APP_NAME: Social Media Studio
+    APP_ENV: development
+    APP_HOST: 0.0.0.0
+    APP_PORT: "8000"
+
+    DATABASE_URL: sqlite:////data/social_studio.db
+
+    PUBLISHER_ADAPTER: ${DOCKER_PUBLISHER_ADAPTER:-mock}
+
+    MASTODON_BASE_URL: ${MASTODON_BASE_URL:-}
+    MASTODON_ACCESS_TOKEN: ${MASTODON_ACCESS_TOKEN:-}
+    MASTODON_VISIBILITY: ${MASTODON_VISIBILITY:-unlisted}
+
+    AI_PROVIDER: template
+
+    SCHEDULER_INTERVAL_SECONDS: "5"
+    MAX_PUBLISH_RETRIES: "3"
+
+    PUBLISH_TIMEOUT_SECONDS: "15"
+    WORKER_LEASE_SECONDS: "90"
+
+    RETRY_BASE_SECONDS: "10"
+    RETRY_MAX_SECONDS: "300"
+
+    REAL_RECOVERY_WINDOW_SECONDS: "600"
+
+    WORKER_ENABLED: "false"
+
+  volumes:
+    - studio-data:/data
+
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  migrate:
+    <<: *backend-common
+
+    command: ["alembic", "upgrade", "head"]
+
+    restart: "no"
+
+  backend:
+    <<: *backend-common
+
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    <<: *backend-common
+
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
+
+    environment:
+      APP_NAME: Social Media Studio
+      APP_ENV: development
+      DATABASE_URL: sqlite:////data/social_studio.db
+
+      PUBLISHER_ADAPTER: ${DOCKER_PUBLISHER_ADAPTER:-mock}
+
+      MASTODON_BASE_URL: ${MASTODON_BASE_URL:-}
+      MASTODON_ACCESS_TOKEN: ${MASTODON_ACCESS_TOKEN:-}
+      MASTODON_VISIBILITY: ${MASTODON_VISIBILITY:-unlisted}
+
+      AI_PROVIDER: template
+
+      WORKER_ENABLED: "true"
+      SCHEDULER_INTERVAL_SECONDS: "5"
+      MAX_PUBLISH_RETRIES: "3"
+      PUBLISH_TIMEOUT_SECONDS: "15"
+      WORKER_LEASE_SECONDS: "90"
+      RETRY_BASE_SECONDS: "10"
+      RETRY_MAX_SECONDS: "300"
+      REAL_RECOVERY_WINDOW_SECONDS: "600"
+
+    command:
+      - python
+      - backend/scripts/run_worker.py
+
+    restart: unless-stopped
+
+    stop_grace_period: 30s
+
+  frontend:
+    image: social-media-studio-frontend:local
+
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    restart: unless-stopped
+
+volumes:
+  studio-data:

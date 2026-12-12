@@ -1,0 +1,4 @@
+{
+    "status": "healthy",
+    "service": "social-media-studio"
+}
