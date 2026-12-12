@@ -1,522 +1,411 @@
 # Social Media Studio
 
-FlyRank Internship — Backend AI Engineering Capstone
+A reliable, human-in-the-loop social media publishing
+platform developed for the FlyRank Backend AI Engineering
+Capstone.
+
+**Developer:** Aayush Kumar Singh
 
 ## Overview
 
-Social Media Studio converts a single blog post into
-platform-specific social media content with human
-approval, durable scheduling and idempotent publishing.
+Social Media Studio transforms blog articles and Markdown
+content into platform-specific social media publications.
 
-The project aims to provide a reliable backend system
-for content generation, validation, campaign management
-and multi-platform social media publishing.
+The application combines content ingestion, deterministic
+caption generation, platform validation, human approval,
+durable scheduling and reliable publishing through a
+common adapter architecture.
 
-## Implemented Features
+Real publishing is supported through Mastodon, while
+database-backed mock adapters provide safe testing for
+X and LinkedIn.
 
-- Blog URL ingestion
-- Markdown content ingestion
-- SQLAlchemy database models
-- SQLite persistent storage
-- Alembic database migrations
-- Campaign creation and management
+## Key Features
+
+- Blog URL and Markdown content ingestion
 - Platform-specific caption generation
-- Character limit validation
-- Hashtag limit validation
-- Tone validation
-- Draft variant editing
-- Duplicate variant prevention
-- REST API endpoints
-- Automated test suite
-- Database seed script
-
-## Planned Features
-
-- Human review and approval workflow
+- Character, hashtag and tone validation
+- Human approval, editing and rejection
+- Approval-gated scheduling
 - Real Mastodon publishing
-- Mock X publishing adapter
-- Mock LinkedIn publishing adapter
-- Durable background scheduling
+- Mock X and LinkedIn publishing
+- Configuration-based publisher switching
+- Durable database-backed scheduling
 - Idempotent publishing
-- Automatic retry handling
-- Publish history and attempt tracking
-- React and Tailwind CSS dashboard
-- Restart-safe publishing workflow
+- Automatic retry and exponential backoff
+- Worker crash recovery
+- Publishing attempt history
+- Responsive React dashboard
+- Docker Compose deployment
+- Automated testing and GitHub Actions CI
 
 ## Technology Stack
 
-| Component | Technology |
-|---|---|
-| Backend | Python and FastAPI |
-| Frontend (planned) | React and Tailwind CSS |
+| Layer | Technology |
+| --- | --- |
+| Backend | Python, FastAPI |
+| Frontend | React, TypeScript |
+| Styling | Tailwind CSS |
 | Database | SQLite |
 | ORM | SQLAlchemy |
-| Database migrations | Alembic |
-| Content generation | Deterministic templates |
-| Scheduling (planned) | APScheduler |
-| Real publishing (planned) | Mastodon API |
-| HTTP client | HTTPX |
-| HTML extraction | BeautifulSoup |
-| Testing | Pytest |
-| Version control | Git and GitHub |
+| Migrations | Alembic |
+| HTTP Client | HTTPX |
+| Scheduling | Durable polling worker |
+| Reverse Proxy | Nginx |
+| Backend Testing | Pytest |
+| Frontend Testing | Vitest |
+| Deployment | Docker Compose |
+| CI | GitHub Actions |
 
-## Current Development Status
+## Quick Start
 
-- [x] Phase 1 — Project initialization and system design
-- [x] Phase 2 — Database, ingestion and content generation
-- [x] Phase 3 — Human review and approval workflow
-- [ ] Phase 4 — Social media publishing adapters
-- [ ] Phase 5 — Durable scheduling and retry handling
-- [ ] Phase 6 — Frontend dashboard and integration
-- [ ] Phase 7 — Final testing, evidence and submission
+### Prerequisites
 
-Phase 3 automated verification completed. Phase 4 is next.
+- Git
+- Docker
+- Docker Compose
 
-## Architecture
+Clone the repository:
 
-See [DESIGN.md](DESIGN.md) for the system architecture
-and design decisions.
-
-### System Workflow
-
-```text
-Blog URL / Markdown
-        |
-        v
-Content Ingestion
-        |
-        v
-Persistent Database
-        |
-        v
-Campaign Creation
-        |
-        v
-Platform-Specific Generation
-        |
-        v
-Constraint Validation
-        |
-        v
-Draft Variants
-        |
-        v
-Human Review and Approval
-        |
-        v
-Durable Scheduler
-        |
-        v
-Publishing Adapters
-        |
-        v
-Publish History
+```sh
+git clone https://github.com/Aayush9-spec/flyrank-capstone-social-studio.git
+cd flyrank-capstone-social-studio
 ```
 
-Human review, scheduling and publishing are planned
-for subsequent development phases.
+Create the local environment file:
 
-## Platform Constraints
-
-| Platform | Character Limit | Hashtag Limit | Tone |
-|---|---:|---:|---|
-| Mastodon | 500 | 5 | Conversational |
-| Mock X | 280 | 2 | Concise |
-| Mock LinkedIn | 1500 | 3 | Professional |
-
-These are the application's configured validation rules.
-
-## Local Setup
-
-### 1. Create a Virtual Environment
-
-```bash
-python3 -m venv .venv
-```
-
-### 2. Activate the Virtual Environment
-
-For macOS and Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r backend/requirements.txt
-```
-
-### 4. Configure Environment Variables
-
-```bash
+```sh
 cp .env.example .env
 ```
 
-Never commit the actual `.env` file or API credentials
-to the repository.
+Start the complete application:
 
-### 5. Initialize the Database
-
-```bash
-alembic upgrade head
+```sh
+docker compose up --build -d --wait
 ```
 
-### 6. Seed Sample Data
+The default Docker configuration uses mock publishing
+for safe local evaluation.
 
-```bash
-PYTHONPATH=backend python backend/seed.py
+Seed demonstration content:
+
+```sh
+docker compose run --rm migrate python backend/seed.py
 ```
 
-### 7. Start the Backend
+### Application URLs
 
-```bash
-python -m uvicorn app.main:app --app-dir backend --reload
+| Resource | URL |
+| --- | --- |
+| Dashboard | http://127.0.0.1:8080 |
+| API Health | http://127.0.0.1:8080/api/health |
+| Publisher Configuration | http://127.0.0.1:8080/api/publishers |
+| Mock Publications | http://127.0.0.1:8080/api/mock-posts |
+
+The backend's OpenAPI documentation is directly available
+when running the backend locally on port 8000.
+The Docker frontend proxies API routes under /api/.
+
+## Application Workflow
+
+1. Ingest a blog URL or Markdown content.
+2. Create a campaign from the stored source.
+3. Generate platform-specific variants.
+4. Validate platform constraints.
+5. Review, edit, approve or reject variants.
+6. Schedule an approved publication.
+7. Allow the background worker to publish.
+8. Inspect publishing attempts and publication links.
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    U[User] --> F[React Frontend]
+    F --> N[Nginx Reverse Proxy]
+    N --> A[FastAPI Backend]
+
+    A --> I[Content Ingestion]
+    A --> G[Caption Generation]
+    G --> V[Platform Validation]
+    V --> R[Human Review]
+    R --> S[Scheduling Service]
+
+    I --> D[(SQLite Database)]
+    S --> D
+    A --> D
+
+    D --> W[Durable Publishing Worker]
+    W --> P[Publisher Factory]
+
+    P --> M[Mastodon Adapter]
+    P --> X[Mock X Adapter]
+    P --> L[Mock LinkedIn Adapter]
+    P --> MM[Mock Mastodon Adapter]
+
+    X --> D
+    L --> D
+    MM --> D
+    W --> D
 ```
 
-## API Documentation
+## Publisher Architecture
 
-- Application: http://127.0.0.1:8000
-- Swagger UI: http://127.0.0.1:8000/docs
-- ReDoc: http://127.0.0.1:8000/redoc
-- Health Check: http://127.0.0.1:8000/api/health
+All publishing adapters implement the same SocialPublisher
+interface.
 
-## Available API Endpoints
+| Adapter | Mode |
+| --- | --- |
+| MastodonPublisher | Real |
+| MockXPublisher | Mock |
+| MockLinkedInPublisher | Mock |
+| MockMastodonPublisher | Mock |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/health | Check backend health |
-| POST | /api/posts | Ingest blog content |
-| GET | /api/posts | List source posts |
-| GET | /api/posts/{post_id} | Retrieve a source post |
-| POST | /api/campaigns | Create a campaign |
-| GET | /api/campaigns | List campaigns |
-| POST | /api/campaigns/{campaign_id}/generate | Generate variants |
-| GET | /api/campaigns/{campaign_id}/variants | List campaign variants |
-| GET | /api/variants/{variant_id} | Retrieve a variant |
-| PATCH | /api/variants/{variant_id} | Edit and validate a variant |
-| POST | /api/validate | Validate platform content |
-| GET | /api/platforms | List platform constraints |
+Mock adapters persist publication records in the database
+and expose them through the application's API.
 
-## Database Models
+## Enable Real Mastodon Publishing
 
-The database contains the following core models:
+Create an application using an account that you own.
 
-- Post
-- Campaign
-- Variant
-- ScheduledJob
-- PublishAttempt
-- MockPost
+Configure the following variables in the private .env file:
 
-ScheduledJob, PublishAttempt and MockPost provide
-the database foundation for upcoming publishing
-and scheduling functionality.
-
-## Automated Testing
-
-Run the automated test suite:
-
-```bash
-python -m pytest -v
+```dotenv
+MASTODON_BASE_URL=https://mastodon.social
+MASTODON_ACCESS_TOKEN=your_private_access_token
+MASTODON_VISIBILITY=unlisted
+DOCKER_PUBLISHER_ADAPTER=mastodon
 ```
-
-The test suite contains 15 test cases covering:
-
-- Application health
-- Markdown ingestion
-- Missing source validation
-- Multiple source rejection
-- Private URL blocking
-- Campaign creation validation
-- Character limits
-- Hashtag limits
-- Professional tone validation
-- Valid caption acceptance
-- Platform-specific generation
-- Campaign variant generation
-- Duplicate variant prevention
-- Invalid variant editing
-- Valid variant editing
-
-Tests use an isolated in-memory SQLite database.
-
-## Project Structure
-
-```text
-flyrank-capstone-social-studio/
-├── backend/
-│   ├── app/
-│   │   ├── adapters/
-│   │   ├── models/
-│   │   ├── repositories/
-│   │   ├── routes/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── workers/
-│   │   ├── config.py
-│   │   ├── database.py
-│   │   └── main.py
-│   ├── migrations/
-│   ├── tests/
-│   ├── requirements.txt
-│   └── seed.py
-├── frontend/
-├── docs/
-├── .env.example
-├── .gitignore
-├── alembic.ini
-├── pytest.ini
-├── DESIGN.md
-├── BUILDLOG.md
-├── EVIDENCE.md
-├── README.md
-└── LICENSE
-```
-
-## Security Considerations
-
-- Environment variables are used for credentials.
-- Sensitive configuration files are excluded from Git.
-- URL ingestion includes private network checks.
-- Content is validated before entering the review workflow.
-- Database constraints help prevent duplicate variants.
-- Additional SSRF protection is required before public
-  deployment.
-
-## Known Limitations
-
-- Content generation currently uses deterministic templates.
-- Tone validation uses rule-based heuristics.
-- JavaScript-rendered websites may not be extractable.
-- Some websites may block automated HTTP requests.
-- Production-level SSRF protection is not complete.
-- Human review and approval are not implemented yet.
-- External publishing and durable scheduling are planned.
-- The frontend dashboard is under development.
-
-## Project Documentation
-
-- [DESIGN.md](DESIGN.md) — System architecture and design
-- [BUILDLOG.md](BUILDLOG.md) — Development progress and AI assistance
-- [EVIDENCE.md](EVIDENCE.md) — Test results and acceptance evidence
-
-## License
-
-MIT
-### Latest Automated Test Results
-
-- Total tests: 39
-- Passed: 39
-- Failed: 0
-- Success rate: 100%
-
-Phase 3 automated verification completed.
-
-
-## Phase 4 — Social Media Publishing Adapters
-
-The publishing layer uses a common SocialPublisher
-interface with interchangeable platform implementations.
-
-### Supported Publishers
-
-| Platform | Adapter | Publishing Mode |
-|---|---|---|
-| Mastodon | MastodonPublisher | Real API |
-| X | MockXPublisher | SQLite simulation |
-| LinkedIn | MockLinkedInPublisher | SQLite simulation |
-| Mastodon | MockMastodonPublisher | SQLite simulation |
-
-### Mastodon Configuration
-
-Configure the following variables in the local .env file:
-
-- PUBLISHER_ADAPTER
-- MASTODON_BASE_URL
-- MASTODON_ACCESS_TOKEN
-- MASTODON_VISIBILITY
-- PUBLISH_TIMEOUT_SECONDS
 
 Never commit real access tokens.
 
-### Configuration Switching
+Before switching adapters, inspect existing publishing
+jobs and stop the worker:
 
-Set PUBLISHER_ADAPTER to mastodon for real publishing
-or mock for simulated Mastodon publishing.
+```sh
+docker compose stop worker
+```
 
-Restart the application after changing configuration.
+Apply the configuration:
+
+```sh
+docker compose up -d --force-recreate backend worker
+docker compose restart frontend
+```
+
+Verify the configured publishers:
+
+```sh
+curl http://127.0.0.1:8080/api/publishers
+```
+
+Only publish to an account that you own or are authorized
+to manage.
+
+## Switch Back to Mock Publishing
+
+Set the following variable in .env:
+
+```dotenv
+DOCKER_PUBLISHER_ADAPTER=mock
+```
+
+Inspect existing jobs before restarting the worker.
+
+```sh
+docker compose stop worker
+docker compose up -d --force-recreate backend worker
+docker compose restart frontend
+```
 
 Existing scheduled jobs retain their stored adapter.
+Changing the configuration affects newly scheduled jobs.
 
-### Publishing API
+## Reliability Design
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | /api/publishers | List publisher configuration |
-| GET | /api/mock-posts | List simulated posts |
-| GET | /api/mock-posts/{id} | View simulated post |
+Scheduled jobs are persisted in SQLite rather than
+being held only in process memory.
 
-### Publishing Reliability
+Each scheduled variant and publication time receives
+a deterministic SHA-256 idempotency identifier.
 
-- Common publisher interface
-- Persistent mock publishing records
-- Idempotency key forwarding
-- Duplicate mock post prevention
-- HTTP rate-limit handling
-- Permanent and retryable error classification
-- Uncertain publishing outcome classification
-- Secure environment-based credentials
+The worker uses database-backed job claims, processing
+leases, bounded retries and publishing attempt records.
 
-### Current Limitations
+Interrupted jobs can be recovered after lease expiry.
 
-- Durable background publishing is implemented in Phase 5.
-- Mastodon idempotency retention is limited.
-- Smoke publishing is a local developer verification tool.
-- Mock preview endpoints are intended for local use.
-- Real X and LinkedIn publishing are not supported.
-- Local configuration validity does not verify remote credentials.
+Mock publishers enforce database-backed duplicate
+prevention. Mastodon publishing uses the provider's
+native idempotency mechanism.
 
+Real publishing recovery is bounded by the configured
+recovery window and provider idempotency guarantees.
 
-## Phase 5 — Durable Scheduling and Publishing
+Ambiguous outcomes outside the safe recovery window
+are marked uncertain instead of being blindly retried.
 
-The application uses a persistent SQLite job queue
-and a separate asynchronous publishing worker.
-
-### Start the API
-
-```bash
-python -m uvicorn app.main:app --app-dir backend
-```
-
-### Start the Publishing Worker
-
-```bash
-WORKER_ENABLED=true PYTHONPATH=backend \
-python backend/scripts/run_worker.py
-```
-
-The worker must be enabled explicitly.
-
-Inspect pending jobs before starting the worker,
-especially when using real publishing credentials.
-
-### Implemented Reliability Features
-
-- Persistent scheduled jobs
-- Atomic SQLite job claiming
-- Processing leases
-- Attempt-number fencing
-- Exponential retry backoff
-- HTTP rate-limit handling
-- Persistent publishing attempt history
-- Idempotency key preservation
-- Expired lease recovery
-- Bounded uncertain outcome recovery
-- Pending job cancellation
-
-### Publishing History API
+## API Overview
 
 | Method | Endpoint | Purpose |
-|---|---|---|
-| GET | /api/publish-attempts | List publishing attempts |
-| GET | /api/jobs/{id}/attempts | View job history |
-| POST | /api/jobs/{id}/cancel | Cancel a pending job |
+| --- | --- | --- |
+| GET | /api/health | Application health |
+| POST | /api/posts | Ingest content |
+| GET | /api/posts | List stored content |
+| POST | /api/campaigns | Create campaign |
+| POST | /api/campaigns/{id}/generate | Generate variants |
+| GET | /api/campaigns/{id}/variants | List variants |
+| POST | /api/validate | Validate caption |
+| PATCH | /api/variants/{id} | Edit variant |
+| POST | /api/variants/{id}/approve | Approve variant |
+| POST | /api/variants/{id}/reject | Reject variant |
+| GET | /api/review/queue | Review queue |
+| POST | /api/schedule | Schedule approved variant |
+| GET | /api/jobs | List publishing jobs |
+| GET | /api/jobs/{id}/attempts | Job attempt history |
+| POST | /api/jobs/{id}/cancel | Cancel eligible job |
+| GET | /api/publish-attempts | Publishing history |
+| GET | /api/publishers | Publisher configuration |
+| GET | /api/mock-posts | Mock publications |
 
-### Worker Configuration
+## Local Development
 
-- WORKER_ENABLED
-- WORKER_LEASE_SECONDS
-- SCHEDULER_INTERVAL_SECONDS
-- MAX_PUBLISH_RETRIES
-- RETRY_BASE_SECONDS
-- RETRY_MAX_SECONDS
-- REAL_RECOVERY_WINDOW_SECONDS
+### Backend
 
-### Recovery Limitations
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.lock.txt
+alembic upgrade head
+```
 
-Real Mastodon publishing depends on server-side
-idempotency support and its retention window.
+Start the API:
 
-Jobs with unresolved publishing outcomes outside
-the recovery window require manual reconciliation.
+```sh
+python -m uvicorn app.main:app --app-dir backend --reload
+```
 
-The system does not claim unconditional exactly-once
-delivery across arbitrary external failures.
+API documentation:
 
-The crash simulation flag is intended only for
-controlled development demonstrations.
+http://127.0.0.1:8000/docs
 
+### Frontend
 
-## Frontend Dashboard
+In a separate terminal:
 
-Social Media Studio includes a responsive frontend built with
-React, TypeScript, Vite, Tailwind CSS and React Router.
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-### Frontend Features
+Open:
 
-- Dashboard with backend-powered statistics.
-- Markdown and URL content ingestion.
-- Platform-specific campaign generation.
-- Caption previews and character counters.
-- Backend-powered caption validation.
-- Human approval, rejection and editing.
-- Scheduling of approved variants.
-- Publishing status monitoring.
-- Publishing attempt history.
-- Mock publication previews.
-- Pending job cancellation.
-- Publisher configuration overview.
-- Responsive navigation and error handling.
+http://127.0.0.1:5173
 
-### Install Frontend Dependencies
+### Background Worker
 
-    npm --prefix frontend ci
+Configure PUBLISHER_ADAPTER=mock in the local .env
+before starting a safe local development worker.
 
-### Start Backend
+From the repository root:
 
-    source .venv/bin/activate
-    python -m uvicorn app.main:app --app-dir backend --reload
+```sh
+source .venv/bin/activate
+WORKER_ENABLED=true PYTHONPATH=backend python backend/scripts/run_worker.py
+```
 
-### Start Frontend
+## Automated Testing
 
-    npm --prefix frontend run dev
+Backend:
 
-Open http://127.0.0.1:5173 in your browser.
+```sh
+python -m pytest -q
+```
 
-### Start Publishing Worker
+Frontend:
 
-    WORKER_ENABLED=true PYTHONPATH=backend python backend/scripts/run_worker.py
+```sh
+cd frontend
+npm ci
+npm run test -- --run
+npm run lint
+npm run build
+```
 
-Review pending jobs and publisher configuration before
-enabling the worker.
+Basic acceptance probes against Docker:
 
-### Automated Testing
+```sh
+python scripts/acceptance_basic.py
+```
 
-Frontend tests:
+Security-header verification:
 
-    npm --prefix frontend run test
+```sh
+python scripts/verify-security-headers.py
+```
 
-Backend tests:
+## Acceptance Probes
 
-    python -m pytest -v
+| Probe | Verification |
+| --- | --- |
+| 1 | Generate valid platform-specific variants |
+| 2 | Block invalid captions with named validation rules |
+| 3 | Reject scheduling of unapproved variants |
+| 4 | Publish an approved scheduled post to Mastodon |
+| 5 | Recover an interrupted worker without duplicate publishing |
+| 6 | Switch real publishing to a mock through configuration |
 
-Frontend linting:
+Detailed results and supporting evidence are available
+in EVIDENCE.md and docs/evidence/.
 
-    npm --prefix frontend run lint
+## Security
 
-Production build:
+- Private environment files excluded from Git
+- Restricted local environment file permissions
+- Non-root backend and worker containers
+- Localhost-only Docker frontend exposure
+- Platform validation before publication
+- Human approval before scheduling
+- Public URL validation for content ingestion
+- Bounded network timeouts
+- Nginx security headers
+- Secret scanning and dependency vulnerability auditing
 
-    npm --prefix frontend run build
+## Known Limitations
 
-### Frontend Environment Configuration
+- Designed for local capstone evaluation rather than
+  public multi-tenant production deployment.
+- No application-level authentication or role-based
+  authorization.
+- SQLite is used instead of a distributed database.
+- Real provider idempotency guarantees are time-bounded.
+- Ambiguous publishing outcomes may require manual review.
+- URL ingestion requires stronger network-level SSRF
+  protection before public deployment.
+- Caption generation uses deterministic templates rather
+  than requiring a paid AI service.
+- X and LinkedIn publishing are simulated.
+- Image generation and social engagement analytics are
+  outside the implemented scope.
 
-The frontend uses VITE_API_BASE_URL to configure its API
-base URL. The default development value is /api.
+## Project Documentation
 
-Vite proxies development API requests to the FastAPI backend.
+- [DESIGN.md](DESIGN.md): Architecture and design decisions
+- [EVIDENCE.md](EVIDENCE.md): Acceptance and testing evidence
+- [BUILDLOG.md](BUILDLOG.md): Development process and AI usage
+- [docs/evidence/](docs/evidence/): Supporting verification files
 
-Publishing credentials remain on the backend and must never
-be included in frontend environment variables.
+## Stop the Application
 
+```sh
+docker compose down
+```
+
+The database volume is retained.
+
+Do not use docker compose down -v unless you intentionally
+want to delete the stored application data.
+
+## License
+
+See the LICENSE file.

@@ -1,0 +1,13 @@
+CLEAN INSTALLATION VERIFICATION
+Sat Dec 12 10:00:32 UTC 2026
+
+Docker services:
+NAME                             IMAGE                                COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+social-studio-clean-backend-1    social-media-studio-backend:local    "python -m uvicorn a…"   backend    2 minutes ago   Up 2 minutes (healthy)   8000/tcp
+social-studio-clean-frontend-1   social-media-studio-frontend:local   "/docker-entrypoint.…"   frontend   2 minutes ago   Up 2 minutes             127.0.0.1:8081->80/tcp
+social-studio-clean-worker-1     social-media-studio-backend:local    "python backend/scri…"   worker     2 minutes ago   Up 2 minutes             8000/tcp
+
+API health:
+{"status":"healthy","service":"social-media-studio"}
+Publisher configuration:
+[{"platform":"mastodon","adapter":"mock","mode":"mock","configured":true},{"platform":"mock_x","adapter":"mock_x","mode":"mock","configured":true},{"platform":"mock_linkedin","adapter":"mock_linkedin","mode":"mock","configured":true}]

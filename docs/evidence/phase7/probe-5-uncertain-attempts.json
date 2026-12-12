@@ -1,0 +1,10 @@
+[
+    {
+        "id": 6,
+        "job_id": 3,
+        "attempt_number": 1,
+        "result": "interrupted",
+        "error": "Worker lease expired.",
+        "created_at": "2026-12-12T07:12:12.544065Z"
+    }
+]

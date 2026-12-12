@@ -1,0 +1,7 @@
+{
+    "id": 1,
+    "platform": "mastodon",
+    "caption": "Social Media Studio \u2014 Acceptance Probe 6\n\nTesting configuration-based adapter switching without modifying application business logic.\n\nThis publication uses a database-backed mock adapter instead of the real Mastodon API.\n\nThe same approval, scheduling and publishing workflow remains operational.\n\n#SoftwareArchitecture #MockTesting #Capstone",
+    "idempotency_key": "9a766010a582a71c36c84506c22613d72fa59d9ab84197276df097d2e36acef2",
+    "created_at": "2026-12-12T08:43:03.907177"
+}

@@ -1,0 +1,17 @@
+
+> frontend@0.0.0 test
+> vitest run --run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/Users/aayushkumarsingh/flyrank-capstone-social-studio/frontend[39m
+
+ [32m✓[39m src/tests/api.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/tests/format.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/tests/frontend.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m src/tests/components.test.tsx [2m([22m[2m27 tests[22m[2m)[22m[33m 303[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m65 passed[39m[22m[90m (65)[39m
+[2m   Start at [22m 15:16:36
+[2m   Duration [22m 1.40s[2m (environment 56%, setup 14%, tests 13%, import 9%, transform 8%)[22m
+

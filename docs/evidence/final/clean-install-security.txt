@@ -1,0 +1,20 @@
+
+Checking: /
+PASS: X-Content-Type-Options = nosniff
+PASS: X-Frame-Options = DENY
+PASS: Referrer-Policy = no-referrer
+
+Checking: /index.html
+PASS: X-Content-Type-Options = nosniff
+PASS: X-Frame-Options = DENY
+PASS: Referrer-Policy = no-referrer
+
+Checking: /api/health
+PASS: X-Content-Type-Options = nosniff
+PASS: X-Frame-Options = DENY
+PASS: Referrer-Policy = no-referrer
+
+=======================================================
+PASSED: 9/9 security header checks
+ALL SECURITY HEADER CHECKS PASSED
+=======================================================

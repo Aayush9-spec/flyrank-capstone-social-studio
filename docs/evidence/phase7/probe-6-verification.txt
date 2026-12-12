@@ -1,0 +1,21 @@
+PASS: Real-to-mock adapter switch
+WARNING: Initial evidence captured with status: published
+Pending-state snapshot was not captured.
+PASS: Scheduled mock publishing
+PASS: One successful publishing attempt
+PASS: Idempotency key consistency
+PASS: Approved caption preserved
+PASS: Local mock publication reference
+PASS: Exactly one new matching mock record
+PASS: Application code comparison unchanged
+
+=======================================================
+PROBE 6 FUNCTIONAL CHECKS PASSED
+=======================================================
+Job ID: 6
+Adapter: mock
+Status: published
+External ID: mastodon-1
+Mock URL: /api/mock-posts/1
+
+Manually confirm no external Mastodon post exists.
