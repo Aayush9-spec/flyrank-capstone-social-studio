@@ -1,0 +1,14 @@
+{
+    "id": 2,
+    "variant_id": 10,
+    "scheduled_at": "2026-12-12T05:33:00Z",
+    "idempotency_key": "af71f8505200ccfd7d82fd06882072f9b3ac5dbf37aaccf7dae16f846007cb5c",
+    "adapter_name": "mastodon",
+    "caption_snapshot": "New article: Social Media Studio \u2014 Acceptance Probe 4\n\nReliable Social Media Publishing Social Media Studio demonstrates reliable automated social media publishing through platform-specific content generation, human approval, durable scheduling, and idempotent publishing. This publication verifies the real Mastodon integration of my Backend AI Engineering capstone project.\n\nWhat are your thoughts? #Blog",
+    "status": "published",
+    "retry_count": 0,
+    "next_attempt_at": null,
+    "lease_expires_at": null,
+    "external_id": "117771703768677047",
+    "live_url": "https://mastodon.social/@socialstudio_aayush/117771703768677047"
+}

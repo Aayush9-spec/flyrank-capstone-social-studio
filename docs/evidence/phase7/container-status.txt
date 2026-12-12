@@ -1,0 +1,5 @@
+NAME                             IMAGE                                COMMAND                  SERVICE    CREATED              STATUS                          PORTS
+social-media-studio-backend-1    social-media-studio-backend:local    "python -m uvicorn a…"   backend    About a minute ago   Up About a minute (healthy)     8000/tcp
+social-media-studio-frontend-1   social-media-studio-frontend:local   "/docker-entrypoint.…"   frontend   About a minute ago   Up About a minute               127.0.0.1:8080->80/tcp
+social-media-studio-migrate-1    social-media-studio-backend:local    "alembic upgrade head"   migrate    About a minute ago   Exited (0) About a minute ago   
+social-media-studio-worker-1     social-media-studio-backend:local    "python backend/scri…"   worker     About a minute ago   Up About a minute               8000/tcp

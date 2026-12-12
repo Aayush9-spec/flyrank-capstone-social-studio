@@ -1,0 +1,19 @@
+Validated: mastodon 224 characters
+Validated: mock_x 187 characters
+Validated: mock_linkedin 275 characters
+PROBE 1 PASS
+Invalid caption HTTP status: 422
+{
+  "detail": [
+    "Length rule violated: maximum 280 characters; received 281."
+  ]
+}
+PROBE 2 PASS
+Unapproved schedule HTTP status: 409
+{
+  "detail": "Only approved variants can be scheduled."
+}
+PROBE 3 PASS
+Campaign ID: 2
+Variant ID: 5
+ALL BASIC ACCEPTANCE PROBES PASSED
