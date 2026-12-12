@@ -1,0 +1,18 @@
+[
+    {
+        "id": 7,
+        "job_id": 5,
+        "attempt_number": 1,
+        "result": "interrupted",
+        "error": "Worker lease expired.",
+        "created_at": "2026-12-12T08:08:32.116209Z"
+    },
+    {
+        "id": 8,
+        "job_id": 5,
+        "attempt_number": 2,
+        "result": "success",
+        "error": null,
+        "created_at": "2026-12-12T08:10:05.274873Z"
+    }
+]

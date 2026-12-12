@@ -1,0 +1,14 @@
+{
+    "id": 5,
+    "variant_id": 19,
+    "scheduled_at": "2026-12-12T08:05:00Z",
+    "idempotency_key": "ca497d1e04ef01d10c172b4a6d66cb63b9c120066171b7dc2339817d8895e2fe",
+    "adapter_name": "mastodon",
+    "caption_snapshot": "Social Media Studio \u2014 Probe 5 Recovery Test B\n\nThis controlled experiment demonstrates automatic worker restart, durable scheduling and idempotent publishing after an unexpected interruption.\n\nThe goal is to recover the original publication without creating duplicates.\n\n#BackendEngineering #CrashRecovery #Capstone",
+    "status": "published",
+    "retry_count": 1,
+    "next_attempt_at": null,
+    "lease_expires_at": null,
+    "external_id": "117772315097963631",
+    "live_url": "https://mastodon.social/@socialstudio_aayush/117772315097963631"
+}

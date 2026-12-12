@@ -1,0 +1,14 @@
+{
+    "id": 3,
+    "variant_id": 13,
+    "scheduled_at": "2026-12-12T05:46:00Z",
+    "idempotency_key": "ad15abde96cce64e9f7310a3e05face0290f4e46efa3b3069db3ef2eef8a0430",
+    "adapter_name": "mastodon",
+    "caption_snapshot": "New article: Social Media Studio \u2014 Acceptance Probe 5\n\nCrash Recovery and Idempotent Publishing Reliable backend systems must recover from unexpected worker failures without losing data or creating duplicate external operations. Social Media Studio uses persistent scheduled jobs, stable idempotency keys, execution leases, retry handling, and durable publishing history. This experiment demonstrates recovery from a worker crash during real social media publishing.\n\nWhat are your thoughts? #Blog",
+    "status": "uncertain",
+    "retry_count": 1,
+    "next_attempt_at": null,
+    "lease_expires_at": null,
+    "external_id": null,
+    "live_url": null
+}
