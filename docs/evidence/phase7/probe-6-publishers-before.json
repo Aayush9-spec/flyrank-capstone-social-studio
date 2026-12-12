@@ -1,0 +1,20 @@
+[
+    {
+        "platform": "mastodon",
+        "adapter": "mastodon",
+        "mode": "real",
+        "configured": true
+    },
+    {
+        "platform": "mock_x",
+        "adapter": "mock_x",
+        "mode": "mock",
+        "configured": true
+    },
+    {
+        "platform": "mock_linkedin",
+        "adapter": "mock_linkedin",
+        "mode": "mock",
+        "configured": true
+    }
+]
