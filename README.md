@@ -448,3 +448,75 @@ delivery across arbitrary external failures.
 The crash simulation flag is intended only for
 controlled development demonstrations.
 
+
+## Frontend Dashboard
+
+Social Media Studio includes a responsive frontend built with
+React, TypeScript, Vite, Tailwind CSS and React Router.
+
+### Frontend Features
+
+- Dashboard with backend-powered statistics.
+- Markdown and URL content ingestion.
+- Platform-specific campaign generation.
+- Caption previews and character counters.
+- Backend-powered caption validation.
+- Human approval, rejection and editing.
+- Scheduling of approved variants.
+- Publishing status monitoring.
+- Publishing attempt history.
+- Mock publication previews.
+- Pending job cancellation.
+- Publisher configuration overview.
+- Responsive navigation and error handling.
+
+### Install Frontend Dependencies
+
+    npm --prefix frontend ci
+
+### Start Backend
+
+    source .venv/bin/activate
+    python -m uvicorn app.main:app --app-dir backend --reload
+
+### Start Frontend
+
+    npm --prefix frontend run dev
+
+Open http://127.0.0.1:5173 in your browser.
+
+### Start Publishing Worker
+
+    WORKER_ENABLED=true PYTHONPATH=backend python backend/scripts/run_worker.py
+
+Review pending jobs and publisher configuration before
+enabling the worker.
+
+### Automated Testing
+
+Frontend tests:
+
+    npm --prefix frontend run test
+
+Backend tests:
+
+    python -m pytest -v
+
+Frontend linting:
+
+    npm --prefix frontend run lint
+
+Production build:
+
+    npm --prefix frontend run build
+
+### Frontend Environment Configuration
+
+The frontend uses VITE_API_BASE_URL to configure its API
+base URL. The default development value is /api.
+
+Vite proxies development API requests to the FastAPI backend.
+
+Publishing credentials remain on the backend and must never
+be included in frontend environment variables.
+
