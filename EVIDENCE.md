@@ -549,3 +549,46 @@ backend/tests/test_worker.py::test_cancel_pending_job PASSED             [100%]
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ======================== 89 passed, 1 warning in 1.54s =========================
 ```
+
+## Phase 6: Frontend Testing Evidence
+
+### Frontend Automated Tests
+
+Full log: [Frontend tests](docs/evidence/phase6-frontend-tests.txt)
+
+```text
+ [32m✓[39m src/tests/components.test.tsx[2m > [22mVariantCard[2m > [22mdisplays backend validation errors[32m 11[2mms[22m[39m
+ [32m✓[39m src/tests/components.test.tsx[2m > [22mVariantCard[2m > [22mdisplays a scheduling link for approved variants[32m 5[2mms[22m[39m
+ [32m✓[39m src/tests/components.test.tsx[2m > [22mVariantCard[2m > [22mhides scheduling links for draft variants[32m 2[2mms[22m[39m
+ [32m✓[39m src/tests/components.test.tsx[2m > [22mVariantCard[2m > [22mhides scheduling links after unsaved edits[32m 26[2mms[22m[39m
+ [32m✓[39m src/tests/components.test.tsx[2m > [22mVariantCard[2m > [22mrequires editing before approving rejected variants[32m 3[2mms[22m[39m
+ [32m✓[39m src/tests/components.test.tsx[2m > [22mVariantCard[2m > [22mprevents editing published variants[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m65 passed[39m[22m[90m (65)[39m
+[2m   Start at [22m 23:31:00
+[2m   Duration [22m 1.25s[2m (environment 62%, setup 16%, tests 11%, import 7%, transform 3%)[22m
+
+```
+
+### Backend Regression Tests
+
+Full log: [Backend tests](docs/evidence/phase6-backend-tests.txt)
+
+```text
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /Users/aayushkumarsingh/flyrank-capstone-social-studio/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 89 passed, 1 warning in 1.50s =========================
+```
+
+### Frontend Code Quality
+
+Lint output: [ESLint](docs/evidence/phase6-lint.txt)
+
+Build output: [Production build](docs/evidence/phase6-build.txt)
+

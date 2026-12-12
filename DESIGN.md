@@ -186,3 +186,85 @@ Production deployment would require authentication,
 stronger operational monitoring, account binding,
 lease renewal and additional concurrency testing.
 
+
+## Phase 6: Frontend Architecture
+
+### Technology Stack
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Lucide React
+- Vitest
+- React Testing Library
+
+### Frontend Structure
+
+    frontend/
+        src/
+            api/
+            components/
+            hooks/
+            layouts/
+            pages/
+            tests/
+            types/
+            utils/
+            App.tsx
+            main.tsx
+            index.css
+
+### Architectural Responsibilities
+
+The API client centralizes HTTP requests, request timeouts,
+response parsing and backend error handling.
+
+TypeScript interfaces describe the frontend API contracts.
+
+Reusable components provide platform previews, status
+indicators, validation feedback and user interactions.
+
+Page components organize content ingestion, campaign
+generation, human review, scheduling and publishing history.
+
+The backend remains the authoritative source of validation,
+approval, scheduling and publishing state.
+
+### Human Review Enforcement
+
+The frontend prevents approval of unsaved captions and
+restricts editing of published variants.
+
+Scheduling links are displayed for approved variants
+without unsaved changes.
+
+Backend authorization and validation remain mandatory,
+regardless of frontend restrictions.
+
+### Security Considerations
+
+- Publishing credentials remain on the backend.
+- External publication links are restricted to HTTPS.
+- Backend errors are displayed through the API client.
+- Real publishing is not performed by frontend unit tests.
+- Mocked API responses isolate frontend automated tests.
+
+### Testing Strategy
+
+Frontend infrastructure tests verify rendering, routing
+and user interaction.
+
+Utility tests cover date formatting, platform constraints,
+error messages and external URL handling.
+
+API client tests verify request construction and error
+handling using mocked HTTP responses.
+
+Component tests cover caption editing, approval, rejection,
+validation, scheduling links and published-state restrictions.
+
+Live integration and worker recovery require separate
+end-to-end acceptance testing.
+
