@@ -268,3 +268,236 @@ validation, scheduling links and published-state restrictions.
 Live integration and worker recovery require separate
 end-to-end acceptance testing.
 
+
+---
+
+# Final Architecture and Deployment Decisions
+
+## 1. Architectural Approach
+
+The application uses a modular backend with separate
+responsibilities for ingestion, generation, validation,
+review, scheduling and publishing.
+
+The frontend communicates with the backend through
+REST APIs. Publishing is executed by a separate worker
+process rather than inside the HTTP request lifecycle.
+
+## 2. Deployment Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] --> N[Nginx and React]
+    N --> A[FastAPI]
+    A --> D[(Persistent SQLite Volume)]
+    W[Publishing Worker] --> D
+    W --> F[Publisher Factory]
+    F --> M[Mastodon API]
+    F --> K[Mock Publishers]
+    K --> D
+    MIG[Alembic Migration Service] --> D
+```
+
+The Docker Compose deployment contains:
+
+- Migration service
+- Backend API service
+- Publishing worker service
+- Frontend and reverse proxy service
+- Persistent database volume
+
+The migration service initializes the database before
+dependent application services start.
+
+## 3. Database Design
+
+The main database entities are:
+
+- Post: Original source content
+- Campaign: Group of generated social variants
+- Variant: Platform-specific publication content
+- ScheduledJob: Durable publishing work item
+- PublishAttempt: Individual publishing attempt
+- MockPost: Persisted simulated publication
+
+```mermaid
+erDiagram
+    POST ||--o{ CAMPAIGN : contains
+    CAMPAIGN ||--o{ VARIANT : generates
+    VARIANT ||--o{ SCHEDULED_JOB : schedules
+    SCHEDULED_JOB ||--o{ PUBLISH_ATTEMPT : records
+
+    POST {
+        int id PK
+        string title
+        text content
+        string source_url
+    }
+
+    CAMPAIGN {
+        int id PK
+        int post_id FK
+    }
+
+    VARIANT {
+        int id PK
+        int campaign_id FK
+        string platform
+        text caption
+        string status
+    }
+
+    SCHEDULED_JOB {
+        int id PK
+        int variant_id FK
+        string idempotency_key UK
+        string adapter_name
+        datetime scheduled_at
+        string status
+        int retry_count
+    }
+
+    PUBLISH_ATTEMPT {
+        int id PK
+        int job_id FK
+        int attempt_number
+        string result
+        text error
+    }
+
+    MOCK_POST {
+        int id PK
+        string platform
+        text caption
+        string idempotency_key UK
+    }
+```
+
+Mock publications are correlated with scheduled jobs
+through idempotency identifiers rather than a direct
+foreign-key relationship.
+
+## 4. Human Review State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Approved: Approve
+    Draft --> Rejected: Reject
+    Rejected --> Draft: Edit
+    Approved --> Draft: Edit when eligible
+    Approved --> Rejected: Reject when eligible
+    Approved --> Published: Successful publishing
+    Published --> [*]
+```
+
+Only approved variants can be scheduled.
+
+Active publishing jobs prevent unsafe changes to
+associated variants.
+
+## 5. Publishing Job State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Processing: Due and claimed
+    Pending --> Cancelled: Eligible cancellation
+    Processing --> Published: Success
+    Processing --> Retrying: Recoverable failure
+    Processing --> Failed: Permanent failure
+    Processing --> Uncertain: Ambiguous outcome
+    Retrying --> Processing: Retry due
+    Retrying --> Cancelled: Eligible cancellation
+    Retrying --> Uncertain: Recovery no longer safe
+    Published --> [*]
+    Failed --> [*]
+    Cancelled --> [*]
+```
+
+The worker records each publishing attempt and uses
+processing leases to recover interrupted work.
+
+## 6. Adapter Abstraction
+
+The SocialPublisher interface separates publishing
+business logic from provider-specific implementations.
+
+The worker obtains the appropriate implementation
+through the publisher factory.
+
+New adapters can be introduced without rewriting
+the scheduling or human-review workflows.
+
+## 7. Idempotency
+
+A deterministic SHA-256 identifier is generated from
+the variant identifier and scheduled publication time.
+
+Database uniqueness constraints prevent duplicate
+scheduled slots and duplicate mock publications.
+
+The same identifier is reused across retries.
+
+For real Mastodon publishing, the identifier is sent
+through the provider's native idempotency mechanism.
+
+## 8. Failure Handling
+
+Failures are classified as:
+
+- Permanent publishing failures
+- Retryable connection failures
+- Rate-limited requests
+- Uncertain publishing outcomes
+- Interrupted processing attempts
+
+Retryable failures use bounded exponential backoff.
+
+Rate-limit responses can influence retry timing.
+
+An uncertain real publishing outcome is retried only
+within the configured safe recovery policy.
+
+## 9. Security Decisions
+
+The application uses:
+
+- Environment-based credential configuration
+- Git and Docker exclusions for private files
+- Non-root backend and worker execution
+- Localhost-only frontend port exposure
+- Nginx response security headers
+- Public URL validation and network timeouts
+- Human approval before publication
+- Secret and dependency scanning
+
+## 10. Architectural Trade-offs
+
+SQLite simplifies reproducible local installation
+and avoids external infrastructure requirements.
+
+A polling worker provides durable scheduling without
+requiring Redis or a separate message broker.
+
+Deterministic generation keeps the application
+functional without paid AI services.
+
+These choices prioritize capstone reproducibility,
+testability and reliable demonstration.
+
+## 11. Production Improvements
+
+Future production deployment would require:
+
+- Authentication and role-based authorization
+- Multi-tenant isolation
+- PostgreSQL or another suitable production database
+- Stronger network-level SSRF controls
+- Encrypted credential storage and rotation
+- Distributed worker coordination
+- Centralized monitoring and alerting
+- Provider-account binding for scheduled jobs
+- Operational reconciliation of uncertain outcomes
+- HTTPS and production deployment hardening
+

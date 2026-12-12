@@ -286,3 +286,170 @@ documentation.
 Local execution, integration checks and repository
 management were performed by the developer.
 
+
+---
+
+# Final Development Summary
+
+## Phase 1 — Project Initialization
+
+Created the public GitHub repository, backend structure,
+environment configuration, project documentation and
+publisher interface.
+
+## Phase 2 — Content Processing
+
+Implemented source content ingestion, campaign creation,
+platform-specific caption generation and validation.
+
+Introduced database models, migrations and backend
+automated tests.
+
+## Phase 3 — Human Review and Scheduling
+
+Implemented approval, rejection, editing and
+approval-gated scheduling.
+
+Introduced deterministic idempotency identifiers and
+database uniqueness constraints.
+
+## Phase 4 — Publishing Adapters
+
+Implemented real Mastodon publishing and database-backed
+mock publishers.
+
+Introduced provider-specific error classification and
+configuration-based adapter selection.
+
+## Phase 5 — Durable Publishing Worker
+
+Implemented database-backed job claims, processing
+leases, retry policies, attempt history and crash recovery.
+
+Introduced uncertain outcomes for ambiguous publishing
+failures outside the safe recovery policy.
+
+## Phase 6 — Frontend
+
+Developed the React and TypeScript application with
+content management, campaign generation, review,
+scheduling, publishing history and configuration views.
+
+Implemented frontend automated tests and production
+build verification.
+
+## Phase 7 — Deployment and Acceptance Testing
+
+Containerized the application using Docker Compose.
+
+Added persistent database storage, migration services,
+Nginx reverse proxy configuration and GitHub Actions CI.
+
+Completed the six acceptance demonstrations.
+
+Performed secret scanning, dependency auditing,
+static security analysis and regression testing.
+
+## Development Challenges
+
+### Python Formatting
+
+Indentation and copied code formatting caused syntax
+errors during initial implementation.
+
+Terminal heredoc commands and syntax compilation
+checks were used to resolve these problems.
+
+### React Dependency Resolution
+
+An invalid React hook call was investigated.
+
+Dependency installation and Vite dependency resolution
+were corrected before frontend regression testing.
+
+### Environment Configuration
+
+An environment template was accidentally overwritten
+during frontend setup.
+
+The backend environment template was restored from
+Git history.
+
+### Docker Networking
+
+Initial real publishing attempts encountered network
+connectivity failures inside Docker.
+
+The failed attempts were retained in the database.
+A subsequent publishing experiment succeeded after
+connectivity was restored.
+
+### Crash Recovery
+
+An initial interrupted job exceeded the safe recovery
+window and was marked uncertain.
+
+A later controlled recovery experiment completed
+successfully using the original idempotency identifier.
+
+### Acceptance Evidence Verification
+
+The crash recovery verifier initially expected an
+incorrect attempt result value.
+
+The verifier was corrected to match the implemented
+success result.
+
+A late snapshot during the configuration-switching
+experiment was documented as an evidence limitation.
+
+### Security Auditing
+
+Generic secret detection flagged publishing idempotency
+identifiers in acceptance evidence.
+
+The findings were investigated before applying narrowly
+scoped secret-scanning exceptions.
+
+Nginx security-header inheritance was also corrected
+and verified.
+
+## AI Assistance Disclosure
+
+ChatGPT was used throughout development to assist with:
+
+- Project planning and architecture
+- Backend and frontend implementation
+- Automated test design
+- Debugging and error interpretation
+- Docker and CI configuration
+- Security audit guidance
+- Documentation drafting
+
+AI assistance generated and suggested implementation
+code and terminal commands.
+
+The developer executed the commands, configured the
+local environment, performed application demonstrations,
+reviewed outputs and managed the GitHub repository.
+
+The project documentation records observed outcomes,
+including failed experiments and known limitations.
+
+## Final Learning Outcomes
+
+This project provided practical experience with:
+
+- REST API development
+- Database modeling and migrations
+- Human-in-the-loop workflows
+- Adapter-based software architecture
+- Idempotent external operations
+- Durable background processing
+- Failure classification and recovery
+- Automated software testing
+- Containerized deployment
+- Continuous integration
+- Security auditing
+- Technical documentation
+

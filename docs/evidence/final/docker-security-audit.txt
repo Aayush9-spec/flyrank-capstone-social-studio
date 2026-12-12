@@ -1,0 +1,44 @@
+SOCIAL MEDIA STUDIO - DOCKER SECURITY AUDIT
+
+Sat Dec 12 09:45:59 UTC 2026
+
+Docker services:
+NAME                             IMAGE                                COMMAND                  SERVICE    CREATED              STATUS                       PORTS
+social-media-studio-backend-1    social-media-studio-backend:local    "python -m uvicorn a…"   backend    About an hour ago    Up About an hour (healthy)   8000/tcp
+social-media-studio-frontend-1   social-media-studio-frontend:local   "/docker-entrypoint.…"   frontend   About a minute ago   Up About a minute            127.0.0.1:8080->80/tcp
+social-media-studio-worker-1     social-media-studio-backend:local    "python backend/scri…"   worker     About an hour ago    Up About an hour             8000/tcp
+
+Backend execution user:
+uid=10001(studio) gid=10001(studio) groups=10001(studio)
+
+Worker execution user:
+uid=10001(studio) gid=10001(studio) groups=10001(studio)
+
+Frontend port binding:
+127.0.0.1:8080
+
+Nginx configuration:
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+Security header verification:
+
+Checking: /
+PASS: X-Content-Type-Options = nosniff
+PASS: X-Frame-Options = DENY
+PASS: Referrer-Policy = no-referrer
+
+Checking: /index.html
+PASS: X-Content-Type-Options = nosniff
+PASS: X-Frame-Options = DENY
+PASS: Referrer-Policy = no-referrer
+
+Checking: /api/health
+PASS: X-Content-Type-Options = nosniff
+PASS: X-Frame-Options = DENY
+PASS: Referrer-Policy = no-referrer
+
+=======================================================
+PASSED: 9/9 security header checks
+ALL SECURITY HEADER CHECKS PASSED
+=======================================================

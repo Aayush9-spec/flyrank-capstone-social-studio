@@ -591,3 +591,167 @@ Full log: [Backend tests](docs/evidence/phase6-backend-tests.txt)
 Lint output: [ESLint](docs/evidence/phase6-lint.txt)
 
 Build output: [Production build](docs/evidence/phase6-build.txt)
+
+---
+
+# Final Capstone Acceptance Report
+
+## Acceptance Probe 1 — Valid Variant Generation
+
+Result: PASS
+
+A campaign generated platform-specific variants for
+Mastodon, mock X and mock LinkedIn.
+
+The generated captions passed the configured platform
+validation rules.
+
+Reproduction script:
+
+scripts/acceptance_basic.py
+
+## Acceptance Probe 2 — Invalid Variant Rejection
+
+Result: PASS
+
+An X caption exceeding its configured character limit
+was submitted through the editing endpoint.
+
+The backend returned HTTP 422 with a named length rule.
+
+The original valid draft remained unchanged.
+
+## Acceptance Probe 3 — Approval Enforcement
+
+Result: PASS
+
+Scheduling an unapproved variant was rejected with
+a client error.
+
+This verifies that human approval is enforced by
+backend business logic rather than only by the UI.
+
+## Acceptance Probe 4 — Real Scheduled Publishing
+
+Result: PASS
+
+An approved Mastodon variant was scheduled and
+published through the background worker.
+
+A real publication identifier and live URL were
+recorded.
+
+Evidence:
+
+- docs/evidence/phase7/probe-4-job.json
+- docs/evidence/phase7/probe-4-attempts.json
+- docs/evidence/phase7/probe-4-live-url.txt
+
+An earlier attempt encountered Docker network
+connectivity failures. Those failures were preserved
+as part of the development evidence.
+
+## Acceptance Probe 5 — Worker Crash Recovery
+
+Result: PASS
+
+The worker was deliberately interrupted after a
+successful provider publication but before completing
+the local success transaction.
+
+After restart and lease recovery, the original
+idempotency identifier was reused.
+
+Successful recovery job: 5
+
+Final job status: published
+
+Retry count: 1
+
+Attempt results:
+
+1. interrupted
+2. success
+
+External publication identifier:
+
+117772315097963631
+
+Live publication:
+
+https://mastodon.social/@socialstudio_aayush/117772315097963631
+
+The recovered publication retained the original
+provider publication identifier.
+
+No duplicate publication was observed in the
+controlled recovery demonstration.
+
+Evidence:
+
+- docs/evidence/phase7/probe-5-before-crash.json
+- docs/evidence/phase7/probe-5-after-crash.json
+- docs/evidence/phase7/probe-5-job.json
+- docs/evidence/phase7/probe-5-attempts.json
+
+An earlier recovery experiment exceeded the safe
+recovery window and was marked uncertain.
+
+That job was retained without blind republication.
+
+## Acceptance Probe 6 — Configuration-Based Switching
+
+Result: PASS
+
+The Mastodon publisher was switched from real
+publishing to a database-backed mock adapter through
+configuration.
+
+The approval, scheduling and publishing workflow
+continued without changing application business logic.
+
+The resulting mock publication was available through:
+
+http://127.0.0.1:8080/api/mock-posts/1
+
+Evidence:
+
+- docs/evidence/phase7/probe-6-publishers-before.json
+- docs/evidence/phase7/probe-6-publishers-after.json
+- docs/evidence/phase7/probe-6-job.json
+- docs/evidence/phase7/probe-6-attempts.json
+- docs/evidence/phase7/probe-6-mock-publication.json
+- scripts/verify-probe-6.py
+
+The initial pre-publication snapshot was captured
+later than intended. The functional verification
+was adjusted to recognize this evidence limitation.
+
+No historical evidence was fabricated or altered
+to claim that an earlier pending snapshot existed.
+
+## Final Security and Regression Verification
+
+Supporting reports are stored in:
+
+docs/evidence/final/
+
+These reports include the actual backend and frontend
+test results, linting, production build, secret scanning,
+dependency auditing, static security analysis and
+Docker security verification.
+
+The reports should be consulted for exact test counts
+and security findings.
+
+## Evidence Integrity
+
+Acceptance evidence is retained as actual application
+responses and verification outputs.
+
+Non-secret idempotency identifiers are preserved to
+demonstrate duplicate-prevention behavior.
+
+Private API credentials and environment files are
+excluded from the public repository.
+
