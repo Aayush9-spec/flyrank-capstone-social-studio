@@ -254,3 +254,9 @@ coverage/
 # Logs
 *.log
 logs/
+
+# Additional local virtual environments
+.venv-*/
+.venv_*/
+venv-*/
+venv_*/

@@ -1,0 +1,29 @@
+title = "Social Media Studio Secret Detection"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Non-secret SHA-256 publishing idempotency identifiers in reviewed acceptance evidence"
+
+condition = "AND"
+
+targetRules = ["generic-api-key"]
+
+regexTarget = "line"
+
+paths = [
+    '''(^|/)docs/evidence/phase7/probe-4-job\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-5-after-crash\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-5-before-crash\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-5-job\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-5-uncertain-job\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-6-mock-posts-after\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-6-job\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-6-before-publish\.json$''',
+    '''(^|/)docs/evidence/phase7/probe-6-mock-publication\.json$'''
+]
+
+regexes = [
+    '''^\s*"idempotency_key"\s*:\s*"[a-f0-9]{64}"\s*,?\s*$'''
+]
